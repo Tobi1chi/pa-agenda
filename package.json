@@ -1,0 +1,18 @@
+{
+  "name": "pa-agenda",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=24.9.0" },
+  "workspaces": ["packages/core", "packages/dsh"],
+  "scripts": {
+    "test": "node --test packages/*/test/*.test.ts",
+    "test:smoke": "node --test test/integration/smoke.test.mjs",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

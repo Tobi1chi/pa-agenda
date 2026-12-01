@@ -1,0 +1,3 @@
+- insert:
+    - id: pa-agenda
+      name: './src/plugin.ts'
