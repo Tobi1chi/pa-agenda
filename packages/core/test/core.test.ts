@@ -98,6 +98,18 @@ test("展开编号默认操作整组，例外只移除指定一次", t => {
   assert.equal(s.addEvent({ title: "下一条", start: "2026-12-01" }).id, "e2");
 });
 
+test("按编号读回过去的全天日程和重复实例，跳过已取消的实例", t => {
+  const s = memory(t).service;
+  const range = { from: "2025-12-01", to: "2025-12-04" };
+  const once = s.addEvent({ title: "线下开会", start: "2025-12-01" });
+  const repeat = s.addEvent({ title: "每日汇总", start: "2025-12-01", repeat: { every: "day" } });
+  s.removeEvent(repeat.id, { occurrence: "2025-12-02" });
+  for (const event of s.events(range)) assert.deepEqual(s.readEvent(event.id), event);
+  assert.equal(s.readEvent(once.id)?.start, once.start);
+  assert.equal(s.readEvent(`${repeat.id}@2025-12-02`), undefined);
+  assert.equal(s.toInstant(once.start), "2025-11-30T16:00:00Z");
+});
+
 test("重叠照样新增，端点相接不告警，服务和模型写入来源固定", t => {
   const { service, addEventForAgent } = memory(t);
   const base = service.addEvent({ title: "午餐", start: "2026-12-03 12:00", end: "2026-12-03 13:00", source: "pa" });
