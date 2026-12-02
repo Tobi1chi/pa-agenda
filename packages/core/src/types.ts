@@ -43,7 +43,9 @@ export interface RemoveEventOptions { occurrence?: string | boolean }
 
 export interface PaAgenda {
   readonly timeZone: string;
+  toInstant(value: string): string;
   events(range: EventRange): AgendaEvent[];
+  readEvent(id: string): AgendaEvent | undefined;
   addEvent(event: NewEvent): AgendaEvent;
   updateEvent(id: string, patch: EventPatch): AgendaEvent;
   removeEvent(id: string, options?: RemoveEventOptions): boolean;

@@ -169,6 +169,7 @@ export function createAgenda({
 
   const service = {
     timeZone,
+    toInstant(value: string) { return instant(value, timeZone).toString(); },
     events(range: EventRange) {
       const from = instant(parseTime(range.from, timeZone, "查询起点"), timeZone);
       const to = instant(parseTime(range.to, timeZone, "查询终点"), timeZone);
@@ -177,6 +178,18 @@ export function createAgenda({
       if (order === 0) return [];
       return [...schedules()].flatMap(s => [...s.between(from, to)])
         .sort((a, b) => compareInstant(a.start, b.start)).map(o => o.event);
+    },
+    readEvent(key: string) {
+      const { id, occurrence } = eventId(key);
+      const row = db.prepare(`
+        SELECT e.body, (SELECT json_group_array(day) FROM event_exceptions WHERE event_id = e.id) AS exceptions
+        FROM events e WHERE e.id = ?
+      `).get(id.slice(1));
+      if (!row) return;
+      const event = decode<AgendaEvent>(row);
+      if (!occurrence) return event;
+      return schedule(event, timeZone, new Set(JSON.parse(row.exceptions as string)))
+        .at(parseDate(occurrence, "单次日程日期"))?.event;
     },
     addEvent(e: NewEvent) { return addEvent(e).event; },
     updateEvent(key: string, patch: EventPatch) {
